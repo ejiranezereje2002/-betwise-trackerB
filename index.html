@@ -101,6 +101,7 @@
   </style>
 </head>
 <body class="min-h-screen flex bg-[#050507] text-slate-100 antialiased selection:bg-[#ff6b1a]/30 selection:text-orange-200">
+  <div id="boot-cover" style="position:fixed;inset:0;z-index:200;background:#050507;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Inter,system-ui,sans-serif"><div style="font-weight:900;font-size:26px;font-style:italic;letter-spacing:1px">BETWISE</div><div style="margin-top:8px;font-size:12px;color:#7a86a3">Loading your data…</div></div>
   <div id="auth-overlay" class="hidden fixed inset-0 z-[100] bg-[#050507] flex items-center justify-center p-4">
     <div class="panel-card rounded-2xl p-6 w-full max-w-sm">
       <div class="text-2xl font-black italic tracking-wide text-center">BETWISE</div>
@@ -324,8 +325,8 @@
           <!-- 1. TOTAL PROFIT -->
           <div class="kpi-card rounded-2xl p-5 flex flex-col justify-between">
             <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">TOTAL PROFIT</div>
-            <div id="kpi-total-profit" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">$87153.34</div>
-            <div id="kpi-total-profit-sub" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">+$87153.34</div>
+            <div id="kpi-total-profit" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">$0.00</div>
+            <div id="kpi-total-profit-sub" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">$0.00</div>
           </div>
 
           <!-- 2. TODAY'S P&L -->
@@ -338,15 +339,15 @@
           <!-- 3. WIN RATE -->
           <div class="kpi-card rounded-2xl p-5 flex flex-col justify-between">
             <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">WIN RATE</div>
-            <div id="kpi-win-rate" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">85.7%</div>
-            <div id="kpi-win-record" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">54W - 9L</div>
+            <div id="kpi-win-rate" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">0.0%</div>
+            <div id="kpi-win-record" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">0W - 0L</div>
           </div>
 
           <!-- 4. ROI -->
           <div class="kpi-card rounded-2xl p-5 flex flex-col justify-between">
             <div class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">ROI</div>
             <div id="kpi-roi" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">5.5%</div>
-            <div id="kpi-roi-sub" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">63 total bets</div>
+            <div id="kpi-roi-sub" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">0 total bets</div>
           </div>
 
           <!-- 5. UNIT GAIN (Clickable to edit unit size) -->
@@ -355,7 +356,7 @@
               <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">UNIT GAIN</span>
               <i class="fa-solid fa-pen text-[10px] text-slate-500 group-hover:text-[#ff6b1a] transition"></i>
             </div>
-            <div id="kpi-unit-gain" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">+3.5</div>
+            <div id="kpi-unit-gain" class="text-2xl sm:text-[26px] font-extrabold tabular-nums text-white mt-2">0.0</div>
             <div id="kpi-unit-sub" class="text-xs font-semibold tabular-nums text-[#ff6b1a] mt-1.5">$25000 unit size</div>
           </div>
 
@@ -1216,6 +1217,8 @@
     const SUPABASE_URL = 'https://kfmkmcyrsxkboosfwdvd.supabase.co', SUPABASE_KEY = 'sb_publishable_6glqqJjwdSLyED2_4kYCsw_ual8uJAO';
     const sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     let cloudUser = null, saveTimer = null, appBound = false;
+    function hideCover() { const c = document.getElementById('boot-cover'); if (c) c.remove(); }
+    setTimeout(hideCover, 10000); // safety net
     function todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     const STORAGE_KEY = 'betwise_tracker_v3_bets';
     const UNIT_STORAGE_KEY = 'betwise_tracker_v3_unit';
@@ -1413,18 +1416,25 @@
       renderParlayLegs();
       recalcCompoundCalc();
       renderAllViews();
+      hideCover();
     }
 
+    let saving = false, dirty = false;
     function persistState() {
       if (!sb) { localStorage.setItem(STORAGE_KEY, JSON.stringify(bets)); localStorage.setItem(UNIT_STORAGE_KEY, String(unitSize)); return; }
-      clearTimeout(saveTimer); saveTimer = setTimeout(pushCloud, 700);
+      dirty = true;
+      if (!saving) flushCloud();
     }
 
-    async function pushCloud() {
-      clearTimeout(saveTimer); saveTimer = null;
-      if (!cloudUser) return;
-      const { error } = await sb.from('betwise_state').upsert({ user_id: cloudUser.id, bets, unit: unitSize, updated_at: new Date().toISOString() });
-      if (error) showToast('Cloud save failed: ' + error.message, 'error');
+    async function flushCloud() {
+      if (!cloudUser) { dirty = false; return; }
+      saving = true;
+      while (dirty) {
+        dirty = false;
+        const { error } = await sb.from('betwise_state').upsert({ user_id: cloudUser.id, bets, unit: unitSize, updated_at: new Date().toISOString() });
+        if (error) showToast('Cloud save failed: ' + error.message, 'error');
+      }
+      saving = false;
     }
 
     async function authSubmit(mode) {
@@ -1451,10 +1461,11 @@
             document.getElementById('user-box').classList.add('hidden');
             document.getElementById('auth-overlay').classList.remove('hidden');
             if (appBound) renderAllViews();
+            hideCover();
           }
         }, 0);
       });
-      window.addEventListener('pagehide', () => { if (saveTimer) pushCloud(); });
+      window.addEventListener('beforeunload', (e) => { if (saving || dirty) { e.preventDefault(); e.returnValue = ''; } });
     }
 
     function resetDemoDataset() {
