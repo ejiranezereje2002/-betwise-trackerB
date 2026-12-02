@@ -1799,8 +1799,10 @@
         });
 
         const days = Array.from(dayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
-        const maxAbs = Math.max(20000, ...days.map(d => Math.abs(d.pnl)));
-        const yMax = Math.ceil(maxAbs / 10000) * 10000;
+        // Auto-scale: smallest axis is $200 (ticks at -$100, $0, $100), then 1/2/5 steps up
+        const maxAbs = Math.max(100, ...days.map(d => Math.abs(d.pnl))) * 1.1;
+        const niceMax = (v) => { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 5, 10]) if (m * p >= v) return m * p; return 10 * p; };
+        const yMax = niceMax(maxAbs);
         const yMin = -yMax;
         const yRange = yMax - yMin;
 
@@ -1891,8 +1893,8 @@
 
         const vals = pts.map(p => p.cum);
         const minV = Math.min(0, ...vals);
-        const maxV = Math.max(1000, ...vals);
-        const range = maxV - minV || 1000;
+        const maxV = Math.max(100, ...vals);
+        const range = maxV - minV || 100;
 
         const getX = (i) => padLeft + (i / (pts.length - 1)) * plotW;
         const getY = (v) => padTop + plotH - ((v - minV) / range) * plotH;
