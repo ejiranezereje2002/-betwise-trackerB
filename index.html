@@ -4,200 +4,198 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#0a0d14;--card:#111520;--bd:#1c2233;--tx:#e8ecf5;--mu:#6b7792;--bl:#2563eb;--gr:#10b981;--rd:#ef4444}
+:root{--bg:#03040a;--card:#080b16;--bd:#1a2038;--tx:#f1f4fb;--mu:#7a86a3;--ac:#f97316;--gr:#4ade80;--rd:#ff3b5c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;display:flex;min-height:100vh}
-aside{width:210px;border-right:1px solid var(--bd);padding:14px;position:sticky;top:0;height:100vh;flex-shrink:0}
-.logo{font-weight:700;font-size:15px;margin-bottom:22px}.logo small{display:block;color:var(--mu);font-weight:400;font-size:11px}
-nav a{display:block;padding:9px 11px;border-radius:8px;color:var(--mu);cursor:pointer;margin-bottom:3px;font-weight:500}
-nav a.on,nav a:hover{background:#1a2030;color:var(--tx)}
-main{flex:1;padding:24px;min-width:0}h1{margin:0;font-size:24px}.sub{color:var(--mu);margin:2px 0 18px}
+aside{width:215px;border-right:1px solid var(--bd);padding:16px 10px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column;overflow:auto}
+.logo{text-align:center;padding:4px 0 16px;border-bottom:1px solid var(--bd);margin-bottom:14px}.logo i{display:block;font-weight:900;font-size:24px;letter-spacing:1px;transform:skew(-6deg)}
+.logo span{display:inline-block;border:1px solid var(--tx);font-size:9px;font-weight:700;padding:1px 8px;letter-spacing:2px}
+.nl{font-size:11px;font-weight:700;letter-spacing:.06em;margin:4px 6px 8px}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:#d6dbea;cursor:pointer;margin-bottom:2px;font-size:13px;font-weight:500}
+nav a b{color:var(--ac);width:16px;text-align:center}nav a:hover{background:#0f1426}nav a.on{background:#3a0a0a;color:#ff6b6b}
+#usr{margin-top:auto;padding-top:14px;font-size:12px;color:var(--mu);word-break:break-all}#usr select{margin:4px 0;padding:4px;font-size:12px}#usr a{color:var(--ac);cursor:pointer}
+main{flex:1;padding:26px;min-width:0}h1{margin:0;font-size:26px}.sub{color:var(--mu);margin:2px 0 18px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
-.grid{display:grid;gap:12px;margin-bottom:12px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g5{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-.lbl{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.big{font-size:24px;font-weight:700;margin-top:4px}
-.g{color:var(--gr)}.r{color:var(--rd)}.b{color:#60a5fa}
-button,select,input{font:inherit;color:var(--tx);background:#0d111b;border:1px solid var(--bd);border-radius:8px;padding:8px 11px}
-button{cursor:pointer}button.p{background:var(--bl);border-color:var(--bl);font-weight:600}button.d{color:var(--rd)}
-input,select{width:100%}table{width:100%;border-collapse:collapse}th{color:var(--mu);font-size:11px;text-align:left;padding:8px;text-transform:uppercase}
-td{padding:10px 8px;border-top:1px solid var(--bd)}.tw{overflow-x:auto}
-.tag{padding:2px 8px;border-radius:6px;font-size:12px}.won{background:#10b98122;color:var(--gr)}.lost{background:#ef444422;color:var(--rd)}.pending{background:#2563eb22;color:#60a5fa}.push{background:#f59e0b22;color:#f59e0b}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button.on{background:var(--bl)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:560px}.cal div{padding:8px 2px;text-align:center;border-radius:8px;min-height:50px;font-size:12px}
-.cal .w{color:var(--mu);min-height:0}.cal .win{background:#10b98122;border:1px solid #10b98155}.cal .loss{background:#ef444422;border:1px solid #ef444455}
-.res{background:#eff6ff;color:#1e40af;padding:14px;border-radius:10px;text-align:center;font-weight:600;margin-top:12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}canvas{max-height:300px}
-@media(max-width:700px){aside{display:none}body{display:block}main{padding:14px}.mnav{display:block!important}}
-.out aside,.out .mnav{display:none!important}.calh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}.calh button{width:auto}
-.cal2{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wd{text-align:center;color:var(--mu);font-weight:600;font-size:12px;padding:8px 0}
-.c2{border:1px solid var(--bd);background:#0d111b;border-radius:8px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;cursor:pointer;gap:2px}
-.c2 small{font-size:11px}.c2.win{background:#10b98122;border-color:#10b98188;color:var(--gr)}.c2.loss{background:#ef444422;border-color:#ef444488;color:var(--rd)}
-.c2.tod{border-color:#60a5fa}.c2.sel{outline:2px solid #60a5fa}.c2.off{opacity:.25;cursor:default}
-@media(max-width:700px){.c2{min-height:44px;font-size:12px}}
-.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
-.md{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.st{background:linear-gradient(135deg,#0e1c42,#080c1e);border:1px solid #1c2a52;border-radius:12px;padding:16px}
+.grid{display:grid;gap:12px;margin-bottom:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g6{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.lbl{color:var(--mu);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.big{font-size:26px;font-weight:800;margin-top:4px}.sb{color:var(--ac);font-size:12px;font-weight:600;margin-top:2px}
+.g{color:var(--gr)}.r{color:var(--rd)}.b{color:var(--ac)}.hl{font-size:11px;color:var(--mu);margin-bottom:3px}
+button,select,input{font:inherit;color:var(--tx);background:#050711;border:1px solid var(--bd);border-radius:8px;padding:8px 11px}
+button{cursor:pointer}button:hover{border-color:#2c3558}button.p{background:var(--ac);border-color:var(--ac);font-weight:700;color:#fff}button.d{color:var(--rd)}button.chip{font-size:12px;padding:6px 12px}
+input,select{width:100%}input[type=checkbox]{width:auto;accent-color:var(--ac)}table{width:100%;border-collapse:collapse}th{color:#dfe4f2;font-size:12px;text-align:left;padding:12px 8px;font-weight:600}
+td{padding:11px 8px;border-top:1px solid #11162a}tr.hv:hover td{background:#0b1226}.tw{overflow-x:auto}
+.bd2{padding:2px 8px;border-radius:6px;font-size:12px;border:1px solid;white-space:nowrap}.won{background:#0b3a22;border-color:#1f8a52;color:var(--gr)}.lost{background:#3a0c1a;border-color:#7a1d36;color:#ff5c7c}.pending{background:#10204a;border-color:#2a4a9a;color:#7aa2ff}.push{background:#3a2a08;border-color:#8a6a1f;color:#f5b942}
 .form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form2 .sp{grid-column:1/-1}.form2 label{display:block;color:var(--mu);font-size:11px;margin-bottom:4px}
-.sch{position:relative;flex:3;min-width:200px}.sch span{position:absolute;left:12px;top:8px;color:var(--mu)}.sch input{padding-left:34px}
-.chip{font-size:12px;padding:6px 12px;color:var(--mu);width:auto}.chip.d{color:var(--rd)}
-.si{display:inline-flex;width:18px;height:18px;border-radius:50%;border:1.5px solid;align-items:center;justify-content:center;font-size:10px;margin-right:6px}
-.mnav{display:none;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button.on{background:var(--ac);border-color:var(--ac)}
+.res{background:#10204a;color:#cfe0ff;padding:14px;border-radius:10px;text-align:center;font-weight:700;margin-top:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}canvas{max-height:320px}
+.rb{display:flex;align-items:center;gap:12px;border:1px solid #1c2a52;background:linear-gradient(135deg,#0b1634,#070a18);border-radius:12px;padding:12px;margin-bottom:10px}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}.md{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow:auto}
+.calh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}.calh button{width:auto}
+.cal2{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.wd{text-align:center;color:var(--mu);font-weight:600;font-size:12px;padding:8px 0}
+.c2{border:1px solid var(--bd);background:#050711;border-radius:8px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600;cursor:pointer;gap:2px}
+.c2 small{font-size:11px}.c2.win{background:#0b3a2244;border-color:#1f8a52;color:var(--gr)}.c2.loss{background:#3a0c1a55;border-color:#7a1d36;color:var(--rd)}.c2.tod{border-color:var(--ac)}.c2.sel{outline:2px solid var(--ac)}.c2.off{opacity:.25;cursor:default}
+.sch{position:relative;flex:3;min-width:180px}.sch span{position:absolute;left:12px;top:8px;color:var(--mu)}.sch input{padding-left:34px}
+.out aside,.out .mnav{display:none!important}.mnav{display:none;margin-bottom:12px}
+@media(max-width:800px){aside{display:none}body{display:block}main{padding:14px}.mnav{display:block}.c2{min-height:44px;font-size:12px}}
 </style></head><body>
-<aside><div class="logo">BetWise Tracker<small>Smart Betting Analytics</small></div><nav id="nav"></nav><div id="usr" style="margin-top:20px;font-size:12px;color:var(--mu);word-break:break-all"></div></aside>
+<aside><div class="logo"><i>BETWISE</i><span>TRACKER</span></div><div class="nl">NAVIGATION</div><nav id="nav"></nav><div id="usr"></div></aside>
 <main><select class="mnav" id="mnav"></select><div id="app"></div></main>
 <script>
-const $=s=>document.querySelector(s);
-const PAGES=['Dashboard','Bankrolls','My Bets','Calendar','Analytics','Calculators'];
-// ===== CONFIG: paste your Supabase project values (Project Settings > API). Leave empty for single-device local mode.
+// ===== CONFIG: Supabase project values. Leave empty for single-device local mode.
 const SUPABASE_URL='https://kfmkmcyrsxkboosfwdvd.supabase.co',SUPABASE_KEY='sb_publishable_6glqqJjwdSLyED2_4kYCsw_ual8uJAO';
 const sb=SUPABASE_URL&&window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;let user=null,booted=false;
+const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D0={capital:5000,bankrolls:['Main'],bets:[]};
 let S=sb?{...D0}:JSON.parse(localStorage.getItem('betwise')||'null')||{...D0};
-let page='Dashboard',charts=[],calM=new Date(),tab='Odds Converter',flt={q:'',sport:''};
+let CUR=localStorage.getItem('cur')||'$',FMT=localStorage.getItem('fmt')||'american';
 const save=()=>{if(!sb)localStorage.setItem('betwise',JSON.stringify(S))};
 const cloud={
  cap(){save();if(sb)sb.from('profiles').upsert({id:user.id,capital:S.capital}).then(()=>{})},
  bank(n){save();if(sb)sb.from('bankrolls').insert({user_id:user.id,name:n}).then(()=>{})},
- ins(rows){save();if(sb)sb.from('bets').insert(rows.map(r=>({...r,user_id:user.id}))).then(r=>r.error&&alert(r.error.message))},
- upd(id,st){save();if(sb)sb.from('bets').update({status:st}).eq('id',id).then(()=>{})},
+ async ins(rows){save();if(!sb)return;for(let i=0;i<rows.length;i+=500){const r=await sb.from('bets').insert(rows.slice(i,i+500).map(x=>({...x,user_id:user.id})));if(r.error)alert(r.error.message)}},
  updRow(id,r){save();if(sb)sb.from('bets').update(r).eq('id',id).then(x=>x.error&&alert(x.error.message))},
- del(id){save();if(sb)sb.from('bets').delete().eq('id',id).then(()=>{})},
+ del(ids){save();if(sb)sb.from('bets').delete().in('id',ids).then(()=>{})},
  clear(){save();if(sb)sb.from('bets').delete().eq('user_id',user.id).then(()=>{})}};
-const f=n=>(n<0?'-':'')+'€'+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+// ---- formatting
+const f=n=>(n<0?'-':'')+CUR+Math.abs(n).toFixed(2),sgn=n=>(n<0?'-':'+')+CUR+Math.abs(n).toFixed(2);
+const toAm=d=>d>=2?'+'+Math.round((d-1)*100):''+Math.round(-100/(d-1)),fo=d=>FMT==='american'?toAm(+d):(+d).toFixed(2);
+const parseOdds=v=>{v=parseFloat(String(v).replace(/[−–]/g,'-'));if(!v)return 0;if(Math.abs(v)>=100)return v>0?1+v/100:1+100/-v;return v>1?v:0};
 const pr=b=>b.status==='won'?b.stake*(b.odds-1):b.status==='lost'?-b.stake:0;
-const settled=()=>S.bets.filter(b=>b.status==='won'||b.status==='lost');
-const sum=a=>a.reduce((x,y)=>x+y,0);
-const stats=(bets=S.bets)=>{const s=bets.filter(b=>b.status==='won'||b.status==='lost'),w=s.filter(b=>b.status==='won').length,p=sum(s.map(pr)),st=sum(s.map(b=>b.stake));
- return{profit:p,w,l:s.length-w,wr:s.length?w/s.length*100:0,roi:st?p/st*100:0,avg:bets.length?sum(bets.map(b=>b.odds))/bets.length:0,n:bets.length}};
-function nav(){$('#nav').innerHTML=PAGES.map(p=>`<a class="${p===page?'on':''}" onclick="go('${p}')">${p}</a>`).join('');
- $('#mnav').innerHTML=PAGES.map(p=>`<option ${p===page?'selected':''}>${p}</option>`).join('');$('#mnav').onchange=e=>go(e.target.value)}
-function go(p){page=p;nav();render()}
-function head(t,s,extra=''){return`<div class="top"><div><h1>${t}</h1><div class="sub">${s}</div></div>${extra}</div>`}
-function chart(id,cfg){charts.push(new Chart($('#'+id),cfg))}
-const co={responsive:true,plugins:{legend:{labels:{color:'#8b97b3'}}},scales:{x:{ticks:{color:'#6b7792'},grid:{color:'#1c2233'}},y:{ticks:{color:'#6b7792'},grid:{color:'#1c2233'}}}};
-const col=v=>v.map(x=>x>=0?'#10b981':'#ef4444');
-function byDay(){const m={};settled().forEach(b=>m[b.date]=(m[b.date]||0)+pr(b));return m}
-function group(key){const m={};settled().forEach(b=>{const k=b[key]||'other';m[k]=m[k]||{p:0,w:0,l:0};m[k].p+=pr(b);b.status==='won'?m[k].w++:m[k].l++});return m}
-function render(){charts.forEach(c=>c.destroy());charts=[];$('#app').innerHTML=({Dashboard,Bankrolls,'My Bets':Bets,Calendar,Analytics,Calculators})[page]();
- if(page==='Dashboard'){const d=byDay(),k=Object.keys(d).sort();chart('c1',{type:'bar',data:{labels:k,datasets:[{data:k.map(x=>d[x]),backgroundColor:col(k.map(x=>d[x]))}]},options:{...co,plugins:{legend:{display:false}}}})}
- if(page==='Analytics'){const s=group('sport'),t=group('type'),sk=Object.keys(s),tk=Object.keys(t),st=stats();
-  chart('a1',{type:'bar',data:{labels:sk,datasets:[{label:'profit',data:sk.map(k=>s[k].p),backgroundColor:'#2563eb'}]},options:co});
-  chart('a2',{type:'bar',data:{labels:tk,datasets:[{label:'profit',data:tk.map(k=>t[k].p),backgroundColor:'#2563eb'}]},options:co});
-  chart('a3',{type:'bar',data:{labels:sk,datasets:[{label:'won',data:sk.map(k=>+s[k].w||0),backgroundColor:'#10b981'},{label:'lost',data:sk.map(k=>+s[k].l||0),backgroundColor:'#ef4444'}]},options:{responsive:true,plugins:co.plugins,scales:{x:{type:'category',stacked:true,ticks:{color:'#6b7792'},grid:{color:'#1c2233'}},y:{type:'linear',stacked:true,beginAtZero:true,ticks:{color:'#6b7792',precision:0},grid:{color:'#1c2233'}}}}});
-  chart('a4',{type:'pie',data:{labels:['Won','Lost','Push/Cancelled'],datasets:[{data:[st.w,st.l,S.bets.filter(b=>b.status==='push').length],backgroundColor:['#0088ff','#10b981','#f59e0b'],borderColor:'#111520'}]},options:{plugins:{legend:{labels:{color:'#8b97b3'}}}}})}
- if(page==='Calculators')calc()}
-function Dashboard(){const s=stats(),bal=S.capital+s.profit,rec=[...S.bets].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
- return head('Dashboard','Track your betting performance and profits',`<button class="p" onclick="go('My Bets');openBet()">+ Place New Bet</button>`)+
- `<div class="grid g2"><div class="card"><div class="lbl">Starting capital</div><div class="big">${f(S.capital)}</div><a class="b" style="cursor:pointer;font-size:12px" onclick="const v=prompt('Starting capital',S.capital);if(v&&+v>0){S.capital=+v;cloud.cap();render()}">Set starting capital</a></div>
- <div class="card"><div class="lbl">Current balance</div><div class="big">${f(bal)}</div><span class="${s.profit>=0?'g':'r'}" style="font-size:12px">${s.profit>=0?'+':''}${f(s.profit)} from bets</span></div></div>
- <div class="grid g5"><div class="card"><div class="lbl">Total profit</div><div class="big">${f(s.profit)}</div></div><div class="card"><div class="lbl">Win rate</div><div class="big">${s.wr.toFixed(1)}%</div><span class="g">${s.w}W</span> - <span class="r">${s.l}L</span></div>
- <div class="card"><div class="lbl">ROI</div><div class="big">${s.roi.toFixed(1)}%</div></div><div class="card"><div class="lbl">Avg odds</div><div class="big">${s.avg.toFixed(2)}</div><span class="b">Across ${s.n} bets</span></div></div>
- <div class="grid" style="grid-template-columns:2fr 1fr"><div class="card"><b>Daily Profit &amp; Loss</b><canvas id="c1"></canvas></div>
- <div class="card"><b>Recent Bets</b>${rec.map(b=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding:8px 0"><div><b>${esc(b.event)}</b><div class="lbl">${b.sport} • ${f(b.stake)}</div></div><div style="text-align:right" class="${pr(b)>=0?'g':'r'}">${b.status==='pending'?'<span class="b">Pending</span>':f(pr(b))}<div><span class="tag ${b.status}">${b.status}</span></div></div></div>`).join('')||'<p class="sub">No bets yet.</p>'}</div></div>`}
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function Bankrolls(){return head('Bankrolls','Manage multiple bankrolls and track distinct strategies',`<button class="p" onclick="const n=prompt('Bankroll name');if(n){S.bankrolls.push(n);cloud.bank(n);render()}">+ Add bankroll</button>`)+
- `<div class="grid g2">${S.bankrolls.map(n=>{const bs=S.bets.filter(b=>b.bankroll===n),s=stats(bs);return`<div class="card"><b>${esc(n)}</b><div class="row" style="margin-top:10px"><div class="card" style="flex:1;text-align:center"><div class="lbl">ROI</div><div class="${s.roi>=0?'g':'r'}" style="font-size:18px">${s.roi.toFixed(2)}%</div></div><div class="card" style="flex:1;text-align:center"><div class="lbl">Profit</div><div class="${s.profit>=0?'g':'r'}" style="font-size:18px">${f(s.profit)}</div></div></div><p class="sub" style="margin:10px 0 0">${bs.filter(b=>b.status==='pending').length} pending bets</p></div>`}).join('')}</div>`}
+const settled=(B=S.bets)=>B.filter(b=>b.status==='won'||b.status==='lost');
+const ICO={soccer:'⚽',basketball:'🏀',football:'🏈',hockey:'🏒',tennis:'🎾',baseball:'⚾',mma:'🥊'},ic=s=>ICO[s]||'🎯';
 const SPORTS=['soccer','basketball','football','hockey','tennis','baseball','mma','other'],TYPES=['moneyline','spread','over under','prop','parlay'],STAT=['pending','won','lost','push'];
-let editId=null;
-const ICON={pending:'◔',won:'✓',lost:'✕',push:'–'},SCOL={pending:'#60a5fa',won:'var(--gr)',lost:'var(--rd)',push:'#f59e0b'};
-function rowsHTML(){const l=S.bets.filter(b=>(!flt.sport||b.sport===flt.sport)&&(!flt.q||(b.event+' '+b.sel+' '+b.sport).toLowerCase().includes(flt.q.toLowerCase()))&&(!flt.from||b.date>=flt.from)&&(!flt.to||b.date<=flt.to)).sort((a,b)=>b.date.localeCompare(a.date));
- return l.map(b=>{const pp=b.status==='pending'?b.stake*(b.odds-1):pr(b),dt=new Date(b.date+'T00:00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'});
- return `<tr><td class="sub" style="white-space:nowrap">${dt}</td><td><b>${esc(b.event)}</b><div class="lbl" style="text-transform:capitalize">${esc(b.sport||'')}</div></td><td>${esc(b.sel||'')}</td><td><b>${(+b.odds).toFixed(2)}</b></td><td>${f(b.stake)}</td>
- <td style="color:${SCOL[b.status]};white-space:nowrap"><span class="si" style="border-color:${SCOL[b.status]}">${ICON[b.status]}</span>${b.status[0].toUpperCase()+b.status.slice(1)}</td>
- <td class="${pp>=0?'g':'r'}" style="font-weight:600;white-space:nowrap">${pp>=0?'+':''}${f(pp)}</td><td style="white-space:nowrap"><button class="chip" onclick="openBet('${b.id}')">✎</button> <button class="chip d" onclick="del('${b.id}')">🗑</button></td></tr>`}).join('')||'<tr><td colspan=8 class="sub">No bets found.</td></tr>'}
-function refresh(){const t=$('#tb');if(t)t.innerHTML=rowsHTML()}
-function rng(k){const n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();let a='',b='';
- if(k==='t')a=b=iso(n);if(k==='y')a=b=iso(new Date(y,m,d-1));if(k==='m'){a=iso(new Date(y,m,1));b=iso(new Date(y,m+1,0))}
- if(k==='l'){a=iso(new Date(y,m-1,1));b=iso(new Date(y,m,0))}if(k==='y2'){a=iso(new Date(y,0,1));b=iso(n)}
- flt.from=a;flt.to=b;$('#df').value=a;$('#dt2').value=b;refresh()}
-function Bets(){const sports=[...new Set([...SPORTS.slice(0,5),...S.bets.map(b=>b.sport)])].filter(Boolean);
- return `<div class="top"><div><h1>Betting History</h1><div class="sub">Manage and track all your logged bets.</div></div><button class="p" onclick="openBet()">+ Log New Bet</button></div>
- <div class="card row" style="justify-content:space-between;margin-bottom:14px"><div><b>Start Over</b><div class="sub" style="margin:2px 0 0;font-size:12px">Clear all bets and reset your history. Your starting capital stays.</div></div><button class="d" onclick="if(confirm('Delete all bets? This cannot be undone.')){S.bets=[];cloud.clear();render()}">🗑 Delete All Bets</button></div>
- <div class="row" style="margin-bottom:10px"><div class="sch"><span>⌕</span><input placeholder="Search teams, players, or sports..." value="${esc(flt.q)}" oninput="flt.q=this.value;refresh()"></div>
- <select style="width:150px" onchange="flt.sport=this.value;refresh()"><option value="">All Sports</option>${sports.map(x=>`<option ${flt.sport===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
- <div class="row"><input id="df" type="date" style="width:auto" value="${flt.from||''}" onchange="flt.from=this.value;refresh()"><span class="sub" style="margin:0">–</span><input id="dt2" type="date" style="width:auto" value="${flt.to||''}" onchange="flt.to=this.value;refresh()"></div></div>
- <div class="row" style="margin-bottom:14px">${[['t','Today'],['y','Yesterday'],['m','This Month'],['l','Last Month'],['y2','Year to Date'],['','Clear']].map(([k,l])=>`<button class="chip" onclick="rng('${k}')">${l}</button>`).join('')}</div>
- <div class="card tw" style="padding:0"><table><tr><th>Date</th><th>Event</th><th>Selection</th><th>Odds</th><th>Stake</th><th>Status</th><th>Profit</th><th>Actions</th></tr><tbody id="tb">${rowsHTML()}</tbody></table></div>`}
-function openBet(id){editId=id||null;closeBet();const b=id?S.bets.find(x=>x.id===id):null,v=b||{date:iso(new Date()),type:'moneyline',sport:'',status:'pending',event:'',sel:'',odds:'',stake:'',bankroll:S.bankrolls[0]};
- const o=(a,sel)=>a.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join(''),sp=[...new Set([...SPORTS,v.sport].filter(Boolean))];
+const stats=(B=S.bets)=>{const s=settled(B),w=s.filter(b=>b.status==='won').length,p=sum(s.map(pr)),st=sum(s.map(b=>b.stake)),unit=s.length?st/s.length:0;
+ return{profit:p,w,l:s.length-w,wr:s.length?w/s.length*100:0,roi:st?p/st*100:0,avg:B.length?sum(B.map(b=>+b.odds))/B.length:0,n:B.length,unit,ug:unit?p/unit:0}};
+const filt=F=>S.bets.filter(b=>(!F.sport||b.sport===F.sport)&&(!F.type||b.type===F.type)&&(!F.res||b.status===F.res)&&(!F.q||(b.event+' '+b.sel).toLowerCase().includes(F.q.toLowerCase()))&&(!F.from||b.date>=F.from)&&(!F.to||b.date<=F.to));
+let DF={sport:'',type:'',from:'',to:''},HF={q:'',sport:'',type:'',res:'',from:'',to:''},sel=new Set(),CM='Daily',page='Dashboard',tab='Profit',charts=[],calM=new Date(),calSel=null,editId=null;
+const NAV=[['Dashboard','▥','Dashboard'],['Calendar View','▣','Calendar'],['Place Bet','+','PB'],['Profit Calculator','$','Calculators','Profit'],['Probability Calculator','%','Calculators','Probability'],['Parlay Calculator','▦','Calculators','Parlay'],['Compound Calculator','↗','Calculators','Compound'],['Bet History','↺','Bet History'],['Analytics','◔','Analytics'],['Bankrolls','▤','Bankrolls']];
+const act=n=>page===n[2]&&(!n[3]||n[3]===tab);
+function nav(){$('#nav').innerHTML=NAV.map((n,i)=>`<a class="${act(n)?'on':''}" onclick="navTo(${i})"><b>${n[1]}</b>${n[0]}</a>`).join('');
+ $('#mnav').innerHTML=NAV.map((n,i)=>`<option value="${i}" ${act(n)?'selected':''}>${n[0]}</option>`).join('');$('#mnav').onchange=e=>navTo(+e.target.value)}
+function navTo(i){const n=NAV[i];if(n[2]==='PB'){go('Bet History');openBet();return}if(n[3])tab=n[3];go(n[2])}
+function go(p){page=p;nav();render()}
+function foot(){const bal=S.capital+stats().profit;$('#usr').innerHTML=(user?esc(user.email)+'<br>':'')+`Balance: <b style="color:var(--tx)">${f(bal)}</b><br><a onclick="const v=prompt('Starting capital',S.capital);if(v&&+v>0){S.capital=+v;cloud.cap();render()}">Starting capital: ${f(S.capital)} ✎</a><br>
+ <select onchange="CUR=this.value;localStorage.setItem('cur',CUR);render()">${['$','€','£','C$'].map(c=>`<option ${c===CUR?'selected':''}>${c}</option>`).join('')}</select>
+ <select onchange="FMT=this.value;localStorage.setItem('fmt',FMT);render()"><option value="american" ${FMT==='american'?'selected':''}>American odds</option><option value="decimal" ${FMT==='decimal'?'selected':''}>Decimal odds</option></select>${user?'<br><a onclick="sb.auth.signOut()">Logout</a>':''}`}
+function chart(id,cfg){charts.push(new Chart($('#'+id),cfg))}
+const ax=cb=>({ticks:{color:'#7a86a3',callback:cb},grid:{color:'#141a30'}});
+const co={responsive:true,plugins:{legend:{labels:{color:'#8b97b3'}}},scales:{x:ax(),y:ax()}};
+function render(){charts.forEach(c=>c.destroy());charts=[];foot();$('#app').innerHTML=({Dashboard,Calendar,'Bet History':Bets,Analytics,Bankrolls,Calculators})[page]();
+ if(page==='Dashboard')dashChart();if(page==='Analytics')anaCharts();if(page==='Calculators')calc();if(page==='Bet History')refresh()}
+function head(t,s,extra=''){return`<div class="top"><div><h1>${t}</h1><div class="sub">${s}</div></div>${extra}</div>`}
+// ---- dashboard
+function dateRow(F,cb){return`<div class="row"><div><div class="hl">Start Date</div><input type="date" style="width:170px" value="${F.from}" onchange="${F===DF?'DF':'HF'}.from=this.value;${cb}"></div><div><div class="hl">End Date</div><input type="date" style="width:170px" value="${F.to}" onchange="${F===DF?'DF':'HF'}.to=this.value;${cb}"></div><button style="margin-top:17px" onclick="${F===DF?'DF':'HF'}.from=${F===DF?'DF':'HF'}.to='';${cb}">✕</button></div>`}
+const opts=(a,v,all)=>`<option value="">${all}</option>`+a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function Dashboard(){const B=filt(DF),s=stats(B),td=iso(new Date()),tp=sum(settled(B.filter(b=>b.date===td)).map(pr)),sp=[...new Set([...SPORTS.slice(0,5),...S.bets.map(b=>b.sport)])].filter(Boolean);
+ const rec=[...B].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ return`<div class="top"><div><h1>Dashboard</h1><div class="sub">Track your betting performance and profits</div></div><div><div class="row" style="justify-content:flex-end"><select style="width:140px" onchange="DF.sport=this.value;render()">${opts(sp,DF.sport,'All Sports')}</select><select style="width:140px" onchange="DF.type=this.value;render()">${opts(TYPES,DF.type,'All Bet Types')}</select><button class="p" style="padding:12px 18px" onclick="openBet()">+ Place New Bet</button></div><div style="margin-top:8px">${dateRow(DF,'render()')}</div></div></div>
+ <div class="grid g6" style="margin-top:6px"><div class="st"><div class="lbl">Total Profit</div><div class="big">${f(s.profit)}</div><div class="sb">${sgn(s.profit)}</div></div>
+ <div class="st"><div class="lbl">Today's P&amp;L</div><div class="big">${f(tp)}</div><div class="sb">${tp>=0?'Looking good!':'Tough day'}</div></div>
+ <div class="st"><div class="lbl">Win Rate</div><div class="big">${s.wr.toFixed(1)}%</div><div class="sb">${s.w}W - ${s.l}L</div></div>
+ <div class="st"><div class="lbl">ROI</div><div class="big">${s.roi.toFixed(1)}%</div><div class="sb">${s.n} total bets</div></div>
+ <div class="st"><div class="lbl">Unit Gain</div><div class="big">${s.ug>=0?'+':''}${s.ug.toFixed(1)}</div><div class="sb">${f(s.unit)} unit size</div></div>
+ <div class="st"><div class="lbl">Avg Odds</div><div class="big">${s.avg>1?fo(s.avg):'–'}</div><div class="sb">Across ${s.n} bets</div></div></div>
+ <div class="grid" style="grid-template-columns:3fr 2fr"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><b style="font-size:16px"><span class="b">↗</span> Daily Profit &amp; Loss</b><select style="width:110px" onchange="CM=this.value;render()">${['Daily','Weekly','Monthly'].map(x=>`<option ${x===CM?'selected':''}>${x}</option>`).join('')}</select></div><canvas id="c1"></canvas></div>
+ <div class="card"><b style="font-size:16px">↺ Recent Bets</b><div style="margin-top:12px">${rec.map(b=>`<div class="rb"><span style="font-size:26px">${ic(b.sport)}</span><div style="flex:1;min-width:0"><b>${esc(b.event)}</b><div style="font-size:12px">${esc(b.sel||'')} • ${f(b.stake)}</div><div class="lbl" style="text-transform:none">${b.date}</div></div><div style="text-align:right"><b class="${pr(b)>=0?'g':'r'}">${b.status==='pending'?'Pending':sgn(pr(b))}</b><div class="lbl">${fo(b.odds)}</div><span class="bd2 ${b.status}">${b.status==='won'?'🏆 win':b.status==='lost'?'✕ loss':b.status}</span></div></div>`).join('')||'<p class="sub">No bets yet. Click Place New Bet.</p>'}</div></div></div>`}
+function dashChart(){const m={};settled(filt(DF)).forEach(b=>{let k=b.date;if(CM==='Weekly'){const d=new Date(b.date+'T00:00:00');d.setDate(d.getDate()-d.getDay());k=iso(d)}else if(CM==='Monthly')k=b.date.slice(0,7);m[k]=(m[k]||0)+pr(b)});
+ const k=Object.keys(m).sort(),v=k.map(x=>m[x]);chart('c1',{type:'bar',data:{labels:k.map(x=>x.length>7?x.slice(5).replace('-','/'):x),datasets:[{data:v,backgroundColor:v.map(x=>x>=0?'#4ade80':'#ff3b5c'),borderRadius:3}]},options:{...co,plugins:{legend:{display:false}},scales:{x:ax(),y:ax(x=>CUR+x)}}})}
+// ---- bet history
+function vis(){return filt(HF).sort((a,b)=>b.date.localeCompare(a.date))}
+function rowsHTML(){const l=vis();return l.map(b=>`<tr class="hv"><td><input type="checkbox" ${sel.has(b.id)?'checked':''} onchange="tg('${b.id}',this.checked)"></td><td style="white-space:nowrap">${new Date(b.date+'T00:00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})}</td><td style="white-space:nowrap;text-transform:capitalize">${ic(b.sport)} ${esc(b.sport||'')}</td><td>${esc(b.sel||b.event)}<div class="lbl" style="text-transform:none">${esc(b.event)}</div></td><td style="text-transform:capitalize">${esc(b.type||'')}</td><td>${fo(b.odds)}</td><td>${f(b.stake)}</td><td><span class="bd2 ${b.status}">${b.status==='won'?'🏆 win':b.status==='lost'?'✕ loss':b.status}</span></td><td class="${pr(b)>=0?'g':'r'}" style="font-weight:700;white-space:nowrap">${b.status==='pending'?'–':sgn(pr(b))}</td><td><button class="chip" onclick="openBet('${b.id}')">✎</button></td></tr>`).join('')||'<tr><td colspan=10 class="sub" style="padding:20px">No bets found.</td></tr>'}
+function refresh(){$('#tb').innerHTML=rowsHTML();$('#cnt').textContent=`${vis().length} of ${S.bets.length} bets`;$('#bulk').style.display=sel.size?'':'none';$('#bulk b').textContent=sel.size}
+const tg=(id,on)=>{on?sel.add(id):sel.delete(id);refresh()};
+function Bets(){const sp=[...new Set([...SPORTS.slice(0,5),...S.bets.map(b=>b.sport)])].filter(Boolean);
+ return head('Bet History','View and manage all your betting records',`<button class="p" onclick="openBet()">+ Place New Bet</button>`)+
+ `<div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b style="font-size:16px">▽ Filters &amp; Actions</b><div class="row"><button class="chip" onclick="$('#imp').click()">⬆ Import CSV</button><input id="imp" type="file" accept=".csv" hidden onchange="importCSV(this.files[0])"><button class="chip" onclick="exp()">⬇ Export CSV</button><button class="chip" onclick="demo()">Demo data</button><button class="chip d" onclick="if(confirm('Delete ALL bets? This cannot be undone.')){S.bets=[];sel.clear();cloud.clear();render()}">Delete All</button></div></div>
+ <div class="row" style="margin-bottom:10px"><div class="sch"><span>⌕</span><input placeholder="Search selections..." value="${esc(HF.q)}" oninput="HF.q=this.value;refresh()"></div><select style="width:140px" onchange="HF.sport=this.value;refresh()">${opts(sp,HF.sport,'All Sports')}</select><select style="width:150px" onchange="HF.type=this.value;refresh()">${opts(TYPES,HF.type,'All Bet Types')}</select><select style="width:140px" onchange="HF.res=this.value;refresh()">${opts(STAT,HF.res,'All Results')}</select><span class="sub" style="margin:0" id="cnt"></span></div>
+ ${dateRow(HF,'render()')}<div id="bulk" class="row" style="display:none;margin-top:10px"><b>0</b> selected <button class="chip d" onclick="bulkDel()">🗑 Delete selected</button></div></div>
+ <div class="card tw" style="padding:0"><table><tr><th><input type="checkbox" onchange="vis().forEach(b=>this.checked?sel.add(b.id):sel.delete(b.id));refresh();$('#tb').querySelectorAll('input').forEach(i=>i.checked=this.checked)"></th><th>Date ⌄</th><th>Sport</th><th>Selection</th><th>Bet Type</th><th>Odds</th><th>Stake</th><th>Result</th><th>Profit/Loss</th><th>Actions</th></tr><tbody id="tb">${rowsHTML()}</tbody></table></div>`}
+const bulkDel=()=>{if(!confirm(`Delete ${sel.size} bet(s)?`))return;const ids=[...sel];S.bets=S.bets.filter(b=>!sel.has(b.id));sel.clear();cloud.del(ids);render()};
+function exp(){const h='date,event,selection,sport,bet type,odds,stake,result,profit',r=S.bets.map(b=>[b.date,b.event,b.sel,b.sport,b.type,fo(b.odds),b.stake,b.status,pr(b)].map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(','));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[h,...r].join('\n')],{type:'text/csv'}));a.download='bets.csv';a.click()}
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))rows.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+function importCSV(file){if(!file)return;const rd=new FileReader();rd.onload=()=>{const rows=parseCSV(rd.result),h=rows.shift().map(x=>x.trim().toLowerCase()),ix=(...n)=>h.findIndex(x=>n.includes(x));
+ const I={d:ix('date'),e:ix('event','match','game'),s:ix('selection','pick'),sp:ix('sport'),t:ix('bet type','type'),o:ix('odds'),k:ix('stake','amount','wager'),st:ix('result','status')};
+ if(I.o<0||I.k<0)return alert('Your CSV needs at least Odds and Stake columns.');
+ const out=[];rows.forEach(r=>{const o=parseOdds(r[I.o]||''),k=parseFloat(String(r[I.k]).replace(/[^0-9.]/g,''));if(!(o>1)||!(k>0))return;
+  let d=(r[I.d]||'').trim();d=/^\d{4}-\d\d-\d\d/.test(d)?d.slice(0,10):(isNaN(new Date(d))?iso(new Date()):iso(new Date(d)));
+  const st=(r[I.st]||'').toLowerCase(),sl=r[I.s]||'';out.push({id:crypto.randomUUID(),date:d,event:r[I.e]||sl||'Imported bet',sel:sl,sport:(r[I.sp]||'other').toLowerCase().trim(),type:(r[I.t]||'moneyline').toLowerCase().trim(),odds:o,stake:k,status:/win|won/.test(st)?'won':/los/.test(st)?'lost':/push|void|cancel/.test(st)?'push':'pending',bankroll:S.bankrolls[0]})});
+ if(!out.length)return alert('No valid rows found.');S.bets.push(...out);cloud.ins(out);alert(`Imported ${out.length} bets.`);render()};rd.readAsText(file)}
+function demo(){const rows=[],sp=['football','basketball','hockey','football','basketball'],ty=['over under','prop','parlay','over under'],now=Date.now();
+ for(let i=0;i<40;i++){const o=+(1.15+Math.random()*.5).toFixed(2);rows.push({id:crypto.randomUUID(),date:iso(new Date(now-Math.floor(i/2)*864e5)),event:'Demo Game '+(i+1),sel:'Team Over '+(40+i)+'.5',sport:sp[i%5],type:ty[i%4],odds:o,stake:250,status:Math.random()<.75?'won':'lost',bankroll:S.bankrolls[0]})}
+ S.bets.push(...rows);cloud.ins(rows);render()}
+// ---- add / edit bet modal
+function openBet(id){editId=id||null;closeBet();const b=id?S.bets.find(x=>x.id===id):null,v=b||{date:iso(new Date()),type:'over under',sport:'',status:'pending',event:'',sel:'',odds:'',stake:'',bankroll:S.bankrolls[0]};
+ const o=(a,s)=>a.map(x=>`<option ${x===s?'selected':''}>${esc(x)}</option>`).join(''),sp=[...new Set([...SPORTS,v.sport].filter(Boolean))];
  const m=document.createElement('div');m.id='modal';m.className='ov';m.onclick=e=>{if(e.target===m)closeBet()};
  m.innerHTML=`<div class="md"><div class="row" style="justify-content:space-between;margin-bottom:16px"><h2 style="margin:0;font-size:18px">${b?'Edit Bet':'Add Bet'}</h2><a style="cursor:pointer;color:var(--mu)" onclick="closeBet()">✕</a></div>
  <div class="form2"><div><label>Date</label><input id="m_dt" type="date" value="${v.date}"></div><div><label>Bet Type</label><select id="m_ty">${o(TYPES,v.type)}</select></div>
- <div><label>Sport</label><select id="m_sp"><option value="">Select sport</option>${o(sp,v.sport)}</select></div><div><label>Status</label><select id="m_st" onchange="calcP()">${o(STAT,v.status)}</select></div>
- <div class="sp"><label>Match / Event</label><input id="m_ev" placeholder="Bayern vs Barcelona" value="${esc(v.event)}"></div>
- <div class="sp"><label>Your Pick</label><input id="m_sl" placeholder="Over 1.5 goals + Over 7.5 corners" value="${esc(v.sel||'')}"></div>
- <div><label>Odds (Decimal)</label><input id="m_od" type="number" step="0.01" placeholder="1.78" value="${v.odds}" oninput="calcP()"></div><div><label>Stake (€)</label><input id="m_sk" type="number" step="0.01" placeholder="750" value="${v.stake}" oninput="calcP()"></div>
+ <div><label>Sport</label><select id="m_sp"><option value="">Select sport</option>${o(sp,v.sport)}</select></div><div><label>Result</label><select id="m_st" onchange="calcP()">${o(STAT,v.status)}</select></div>
+ <div class="sp"><label>Match / Event</label><input id="m_ev" placeholder="Vikings vs Packers" value="${esc(v.event)}"></div>
+ <div class="sp"><label>Selection</label><input id="m_sl" placeholder="Vikings Under 28.5 1st Half" value="${esc(v.sel||'')}"></div>
+ <div><label>Odds (American or Decimal)</label><input id="m_od" placeholder="-110 or 1.91" value="${v.odds?fo(v.odds):''}" oninput="calcP()"></div><div><label>Stake (${CUR})</label><input id="m_sk" type="number" step="0.01" placeholder="100" value="${v.stake}" oninput="calcP()"></div>
  ${S.bankrolls.length>1?`<div class="sp"><label>Bankroll</label><select id="m_bk">${o(S.bankrolls,v.bankroll)}</select></div>`:''}
- <div class="sp card row" style="justify-content:space-between;background:#0d111b"><span class="sub" style="margin:0">Calculated Profit:</span><b id="m_cp" style="font-size:16px">€0.00</b></div></div>
- <div class="row" style="justify-content:flex-end;margin-top:16px"><button onclick="closeBet()" style="border:0;background:none">Cancel</button><button class="p" onclick="saveBet()">Save Bet</button></div></div>`;
+ <div class="sp card row" style="justify-content:space-between;background:#050711"><span class="sub" style="margin:0">Calculated Profit:</span><b id="m_cp" style="font-size:16px">${CUR}0.00</b></div></div>
+ <div class="row" style="justify-content:space-between;margin-top:16px"><span>${b?'<button class="d" onclick="delOne()">🗑 Delete</button>':''}</span><div class="row"><button onclick="closeBet()" style="border:0;background:none">Cancel</button><button class="p" onclick="saveBet()">Save Bet</button></div></div></div>`;
  document.body.appendChild(m);calcP()}
 function closeBet(){const m=$('#modal');if(m)m.remove()}
-function calcP(){const o=+$('#m_od').value,k=+$('#m_sk').value,st=$('#m_st').value,p=st==='won'?k*(o-1):st==='lost'?-k:0,e=$('#m_cp');e.textContent=f(p);e.className=p>0?'g':p<0?'r':''}
-function saveBet(){const g=i=>$('#m_'+i).value,o=+g('od'),k=+g('sk');
- if(!g('ev')||!(o>1)||!(k>0))return alert('Enter an event, decimal odds above 1, and a stake.');
- const r={date:g('dt'),event:g('ev'),sel:g('sl'),sport:(g('sp')||'other').toLowerCase(),type:g('ty'),odds:o,stake:k,status:g('st'),bankroll:$('#m_bk')?g('bk'):S.bankrolls[0]};
+function calcP(){const d=parseOdds($('#m_od').value),k=+$('#m_sk').value,st=$('#m_st').value,p=st==='won'?k*(d-1):st==='lost'?-k:(d>1&&k>0?k*(d-1):0),e=$('#m_cp');e.textContent=(st==='pending'?'Potential ':'')+(p>=0?'':'-')+CUR+Math.abs(p).toFixed(2);e.className=st==='lost'?'r':p>0?'g':''}
+function saveBet(){const g=i=>$('#m_'+i).value,o=parseOdds(g('od')),k=+g('sk');
+ if(!g('ev')&&!g('sl'))return alert('Enter an event or selection.');if(!(o>1)||!(k>0))return alert('Enter valid odds (e.g. -110 or 1.91) and a stake.');
+ const r={date:g('dt'),event:g('ev')||g('sl'),sel:g('sl'),sport:(g('sp')||'other').toLowerCase(),type:g('ty'),odds:o,stake:k,status:g('st'),bankroll:$('#m_bk')?g('bk'):S.bankrolls[0]};
  if(editId){Object.assign(S.bets.find(b=>b.id===editId),r);cloud.updRow(editId,r)}else{const nb={id:crypto.randomUUID(),...r};S.bets.push(nb);cloud.ins([nb])}
  closeBet();render()}
-const setSt=(id,v)=>{S.bets.find(b=>b.id===id).status=v;cloud.upd(id,v);render()};
-const del=id=>{if(!confirm('Delete this bet?'))return;S.bets=S.bets.filter(b=>b.id!==id);cloud.del(id);render()};
-function demo(){const rows=[],sp=['soccer','soccer','soccer','basketball','hockey','tennis','football'],ty=['moneyline','over under','prop','spread','parlay'],now=Date.now();
- for(let i=0;i<40;i++){const o=+(1.3+Math.random()*.9).toFixed(2);rows.push({id:crypto.randomUUID(),date:new Date(now-Math.floor(i/2)*864e5).toISOString().slice(0,10),event:'Demo Match '+(i+1),sel:'Team to win',sport:sp[i%7],type:ty[i%5],odds:o,stake:250,status:Math.random()<.7?'won':'lost',bankroll:S.bankrolls[0]})}S.bets.push(...rows);cloud.ins(rows);render()}
-let calSel=null;
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const sg=v=>(v>=0?'+':'-')+f(Math.abs(v)).replace('€','$');
+function delOne(){if(!confirm('Delete this bet?'))return;S.bets=S.bets.filter(b=>b.id!==editId);cloud.del([editId]);closeBet();render()}
+// ---- calendar
+function byDay(){const m={};settled().forEach(b=>m[b.date]=(m[b.date]||0)+pr(b));return m}
 function Calendar(){const y=calM.getFullYear(),m=calM.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),d=byDay(),mk=`${y}-${String(m+1).padStart(2,'0')}`,td=iso(new Date());
  if(!calSel||!calSel.startsWith(mk))calSel=td.startsWith(mk)?td:mk+'-01';
  const mb=S.bets.filter(b=>b.date.startsWith(mk)),mp=sum(mb.map(pr)),prev=new Date(y,m,0).getDate(),rows=Math.ceil((first+days)/7)*7;let cells='';
- for(let i=0;i<rows;i++){const n=i-first+1;
-  if(n<1||n>days){cells+=`<div class="c2 off">${n<1?prev+n:n-days}</div>`;continue}
+ for(let i=0;i<rows;i++){const n=i-first+1;if(n<1||n>days){cells+=`<div class="c2 off">${n<1?prev+n:n-days}</div>`;continue}
   const k=`${mk}-${String(n).padStart(2,'0')}`,v=d[k],cl=(v>0?'win':v<0?'loss':'')+(k===calSel?' sel':'')+(k===td?' tod':'');
-  cells+=`<div class="c2 ${cl}" onclick="calSel='${k}';render()">${n}${v!==undefined&&v!==0?`<small>${Math.abs(v)>=1000?(v/1000).toFixed(1)+'K':(v>0?'+':'')+Math.round(v)}</small>`:''}</div>`}
+  cells+=`<div class="c2 ${cl}" onclick="calSel='${k}';render()">${n}${v?`<small>${Math.abs(v)>=1000?(v/1000).toFixed(1)+'K':(v>0?'+':'')+Math.round(v)}</small>`:''}</div>`}
  const db=S.bets.filter(b=>b.date===calSel),dp=sum(db.map(pr)),cnt=x=>db.filter(b=>b.status===x).length;
- const label=new Date(calSel+'T00:00:00').toLocaleDateString('en',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
- return `<div style="max-width:760px;margin:0 auto"><div style="text-align:center;margin-bottom:16px"><h1>📅 Profit Calendar</h1><div class="sub" style="margin:2px 0 0">Track your daily betting performance</div></div>
+ return `<div style="max-width:760px;margin:0 auto"><div style="text-align:center;margin-bottom:16px"><h1>📅 Calendar View</h1><div class="sub" style="margin:2px 0 0">Track your daily betting performance</div></div>
  <div class="card"><div class="calh"><button onclick="calM=new Date(${y},${m-1},1);render()">‹</button><b style="font-size:18px">${calM.toLocaleString('en',{month:'long',year:'numeric'})}</b><div class="row" style="justify-content:flex-end"><button onclick="calM=new Date();calSel=iso(new Date());render()">Today</button><button onclick="calM=new Date(${y},${m+1},1);render()">›</button></div></div>
  <div class="cal2">${'SMTWTFS'.split('').map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div></div>
- <div class="grid g2" style="margin-top:12px"><div class="card" style="text-align:center"><div class="lbl" style="font-size:13px">Month profit</div><div class="big ${mp>=0?'g':'r'}" style="font-size:30px">${sg(mp)}</div></div><div class="card" style="text-align:center"><div class="lbl" style="font-size:13px">Month bets</div><div class="big b" style="font-size:30px">${mb.length}</div></div></div>
- <div class="card"><b style="font-size:17px">${label}</b>
- <div class="card row" style="justify-content:space-between;margin:12px 0;background:#0d111b"><div><div class="sub" style="margin:0">Daily Profit</div><div class="big ${dp>=0?'g':'r'}">${sg(dp)}</div></div><div class="row"><span class="tag won">${cnt('won')} Won</span><span class="tag lost" style="background:var(--rd);color:#fff">${cnt('lost')} Lost</span><span class="tag pending">${cnt('pending')} Pending</span></div></div>
- ${db.map(b=>`<div class="card row" style="justify-content:space-between;margin-bottom:8px;background:#0d111b"><div><b>${esc(b.sel||b.event)}</b><div class="sub" style="margin:0">${esc(b.sport||'')} • ${esc(b.event)}</div><div class="lbl" style="text-transform:none">${esc(b.bankroll||'')} • Odds: ${(+b.odds).toFixed(2)} • Stake: ${f(b.stake).replace('€','$')}</div></div><div style="text-align:right"><span class="tag ${b.status}">${b.status}</span><div class="big ${pr(b)>=0?'g':'r'}" style="font-size:18px">${b.status==='pending'?'–':sg(pr(b))}</div></div></div>`).join('')||'<p class="sub">No bets on this day.</p>'}</div></div>`}
-function Analytics(){return head('Performance Analytics','Deep dive into your betting habits and performance',`<button class="p" onclick="exp()">Export Data</button>`)+
- `<div class="grid g2"><div class="card"><b>Profit by Sport</b><canvas id="a1"></canvas></div><div class="card"><b>Profit by Bet Type</b><canvas id="a2"></canvas></div><div class="card"><b>Win/Loss by Sport</b><canvas id="a3"></canvas></div><div class="card"><b>Overall Bet Status</b><canvas id="a4"></canvas></div></div>`}
-function exp(){const h='date,event,selection,sport,type,odds,stake,status,profit',r=S.bets.map(b=>[b.date,b.event,b.sel,b.sport,b.type,b.odds,b.stake,b.status,pr(b)].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(','));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[h,...r].join('\n')],{type:'text/csv'}));a.download='bets.csv';a.click()}
+ <div class="grid g2" style="margin-top:12px"><div class="st" style="text-align:center"><div class="lbl">Month profit</div><div class="big ${mp>=0?'g':'r'}">${sgn(mp)}</div></div><div class="st" style="text-align:center"><div class="lbl">Month bets</div><div class="big b">${mb.length}</div></div></div>
+ <div class="card"><b style="font-size:17px">${new Date(calSel+'T00:00:00').toLocaleDateString('en',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</b>
+ <div class="card row" style="justify-content:space-between;margin:12px 0;background:#050711"><div><div class="sub" style="margin:0">Daily Profit</div><div class="big ${dp>=0?'g':'r'}">${sgn(dp)}</div></div><div class="row"><span class="bd2 won">${cnt('won')} Won</span><span class="bd2 lost">${cnt('lost')} Lost</span><span class="bd2 pending">${cnt('pending')} Pending</span></div></div>
+ ${db.map(b=>`<div class="rb"><div style="flex:1"><b>${esc(b.sel||b.event)}</b><div class="sub" style="margin:0">${ic(b.sport)} ${esc(b.event)}</div><div class="lbl" style="text-transform:none">Odds: ${fo(b.odds)} • Stake: ${f(b.stake)}</div></div><div style="text-align:right"><span class="bd2 ${b.status}">${b.status}</span><div class="big ${pr(b)>=0?'g':'r'}" style="font-size:18px">${b.status==='pending'?'–':sgn(pr(b))}</div></div></div>`).join('')||'<p class="sub">No bets on this day.</p>'}</div></div>`}
+// ---- analytics + bankrolls
+function group(key){const m={};settled().forEach(b=>{const k=b[key]||'other';m[k]=m[k]||{p:0,w:0,l:0};m[k].p+=pr(b);b.status==='won'?m[k].w++:m[k].l++});return m}
+function Analytics(){return head('Performance Analytics','Deep dive into your betting habits and performance',`<button class="p" onclick="exp()">Export Data</button>`)+`<div class="grid g2"><div class="card"><b>Profit by Sport</b><canvas id="a1"></canvas></div><div class="card"><b>Profit by Bet Type</b><canvas id="a2"></canvas></div><div class="card"><b>Win/Loss by Sport</b><canvas id="a3"></canvas></div><div class="card"><b>Overall Bet Status</b><canvas id="a4"></canvas></div></div>`}
+function anaCharts(){const s=group('sport'),t=group('type'),sk=Object.keys(s),tk=Object.keys(t),st=stats(),pc=g=>Object.keys(g).map(k=>g[k].p>=0?'#4ade80':'#ff3b5c');
+ chart('a1',{type:'bar',data:{labels:sk,datasets:[{label:'profit',data:sk.map(k=>s[k].p),backgroundColor:sk.map(k=>s[k].p>=0?'#f97316':'#ff3b5c')}]},options:co});
+ chart('a2',{type:'bar',data:{labels:tk,datasets:[{label:'profit',data:tk.map(k=>t[k].p),backgroundColor:tk.map(k=>t[k].p>=0?'#f97316':'#ff3b5c')}]},options:co});
+ chart('a3',{type:'bar',data:{labels:sk,datasets:[{label:'won',data:sk.map(k=>s[k].w),backgroundColor:'#4ade80'},{label:'lost',data:sk.map(k=>s[k].l),backgroundColor:'#ff3b5c'}]},options:{responsive:true,plugins:co.plugins,scales:{x:{type:'category',stacked:true,ticks:{color:'#7a86a3'},grid:{color:'#141a30'}},y:{type:'linear',stacked:true,beginAtZero:true,ticks:{color:'#7a86a3',precision:0},grid:{color:'#141a30'}}}}});
+ chart('a4',{type:'pie',data:{labels:['Won','Lost','Push'],datasets:[{data:[st.w,st.l,S.bets.filter(b=>b.status==='push').length],backgroundColor:['#4ade80','#ff3b5c','#f59e0b'],borderColor:'#080b16'}]},options:{plugins:{legend:{labels:{color:'#8b97b3'}}}}})}
+function Bankrolls(){return head('Bankrolls','Manage multiple bankrolls and track distinct strategies',`<button class="p" onclick="const n=prompt('Bankroll name');if(n){S.bankrolls.push(n);cloud.bank(n);render()}">+ Add bankroll</button>`)+
+ `<div class="grid g2">${S.bankrolls.map(n=>{const bs=S.bets.filter(b=>b.bankroll===n),s=stats(bs);return`<div class="st"><b>${esc(n)}</b><div class="row" style="margin-top:10px"><div class="card" style="flex:1;text-align:center"><div class="lbl">ROI</div><div class="${s.roi>=0?'g':'r'}" style="font-size:18px">${s.roi.toFixed(2)}%</div></div><div class="card" style="flex:1;text-align:center"><div class="lbl">Profit</div><div class="${s.profit>=0?'g':'r'}" style="font-size:18px">${f(s.profit)}</div></div></div><p class="sub" style="margin:10px 0 0">${bs.filter(b=>b.status==='pending').length} pending bets</p></div>`}).join('')}</div>`}
 // ---- calculators
-const TABS=['Odds Converter','Dutching','Surebet','Staking'];
-function Calculators(){return head('Betting Calculators','Tools to help you bet smarter and manage your bankroll.')+`<div class="tabs">${TABS.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}</div><div class="card" id="cb"></div>`}
-function calc(){const c=$('#cb'),N=id=>+$('#'+id).value;
- if(tab==='Odds Converter'){c.innerHTML=`<b>Odds &amp; Probability Converter</b><div class="form" style="margin-top:12px"><div>American<input id="am" placeholder="+150"></div><div>Decimal<input id="de" placeholder="2.50"></div><div>Fractional<input id="fr" placeholder="3/2"></div></div><div class="res" id="ip">Implied Probability: –</div>`;
-  const set=d=>{if(!(d>1)){$('#ip').textContent='Implied Probability: –';return}
-   $('#de').value=d.toFixed(2);$('#am').value=d>=2?'+'+Math.round((d-1)*100):'-'+Math.round(100/(d-1));
-   let best=[1,1],err=9;for(let q=1;q<=20;q++){const p=Math.round((d-1)*q);if(p>0&&Math.abs(p/q-(d-1))<err-1e-9){err=Math.abs(p/q-(d-1));best=[p,q]}}$('#fr').value=best.join('/');
-   $('#ip').textContent='Implied Probability: '+(100/d).toFixed(2)+'%'};
-  $('#am').oninput=e=>{const a=parseFloat(e.target.value);if(a)set(a>0?1+a/100:1+100/Math.abs(a))};
-  $('#de').oninput=e=>set(+e.target.value);
-  $('#fr').oninput=e=>{const[p,q]=e.target.value.split('/').map(Number);if(p&&q)set(1+p/q)}}
- if(tab==='Dutching'){c.innerHTML=`<b>Dutching</b><p class="sub">Equal profit across outcomes.</p><div class="form"><div>Total stake<input id="ts" type="number" value="100"></div><div>Odds (comma separated)<input id="os" value="2.5, 3.2, 4"></div></div><div id="o"></div>`;
-  const u=()=>{const o=$('#os').value.split(',').map(Number).filter(x=>x>1),t=N('ts'),ip=sum(o.map(x=>1/x));if(o.length<2)return;
-   $('#o').innerHTML=o.map((x,i)=>`<div>Outcome ${i+1} @ ${x}: <b>${f(t/x/ip)}</b></div>`).join('')+`<div class="res">Return ${f(t/ip)} · Profit ${f(t/ip-t)} (${((1/ip-1)*100).toFixed(2)}%)</div>`};
-  c.oninput=u;u()}
- if(tab==='Surebet'){c.innerHTML=`<b>Surebet (2-way arbitrage)</b><div class="form" style="margin-top:12px"><div>Odds A<input id="a" type="number" step=".01" value="2.10"></div><div>Odds B<input id="b" type="number" step=".01" value="2.05"></div><div>Total stake<input id="ts" type="number" value="1000"></div></div><div id="o"></div>`;
-  const u=()=>{const a=N('a'),b=N('b'),t=N('ts');if(!(a>1&&b>1))return;const m=1/a+1/b,sa=t/a/m,sb=t/b/m;
-   $('#o').innerHTML=`<div>Stake A: <b>${f(sa)}</b> · Stake B: <b>${f(sb)}</b></div><div class="res">${m<1?`Surebet! Guaranteed profit ${f(t/m-t)} (${((1/m-1)*100).toFixed(2)}%)`:`No arbitrage (book sums to ${(m*100).toFixed(1)}%)`}</div>`};c.oninput=u;u()}
- if(tab==='Staking'){c.innerHTML=`<b>Kelly Criterion</b><div class="form" style="margin-top:12px"><div>Bankroll<input id="bk" type="number" value="${(S.capital+stats().profit).toFixed(0)}"></div><div>Decimal odds<input id="d" type="number" step=".01" value="2.00"></div><div>Your win probability %<input id="p" type="number" value="55"></div><div>Kelly fraction<select id="k"><option value="1">Full</option><option value=".5" selected>Half</option><option value=".25">Quarter</option></select></div></div><div id="o"></div>`;
-  const u=()=>{const d=N('d'),p=N('p')/100,k=+$('#k').value,bk=N('bk'),fr=((d-1)*p-(1-p))/(d-1)*k;
-   $('#o').innerHTML=`<div class="res">${fr>0?`Stake ${(fr*100).toFixed(2)}% of bankroll = ${f(fr*bk)}`:'No edge — don\'t bet'}</div>`};c.oninput=u;u()}}
+const TABS=['Profit','Probability','Parlay','Compound','Surebet','Staking'];
+function Calculators(){return head('Betting Calculators','Tools to help you bet smarter and manage your bankroll.')+`<div class="tabs">${TABS.map(t=>`<button class="${t===tab?'on':''}" onclick="tab='${t}';go('Calculators')">${t}</button>`).join('')}</div><div class="card" id="cb"></div>`}
+function calc(){const c=$('#cb'),N=id=>+$('#'+id).value,O=id=>parseOdds($('#'+id).value),mk=(h,u)=>{c.innerHTML=h;c.oninput=u;u()};
+ if(tab==='Profit')mk(`<b>Profit Calculator</b><div class="form2" style="margin-top:12px"><div><label>Stake (${CUR})</label><input id="s" type="number" value="100"></div><div><label>Odds (American or decimal)</label><input id="o" value="-110"></div></div><div id="o2"></div>`,()=>{const d=O('o'),k=N('s');$('#o2').innerHTML=d>1?`<div class="res">Profit ${f(k*(d-1))} · Payout ${f(k*d)}<br>Implied probability ${(100/d).toFixed(1)}%</div>`:''});
+ if(tab==='Probability'){c.innerHTML=`<b>Odds &amp; Probability Converter</b><div class="form2" style="margin-top:12px;grid-template-columns:1fr 1fr 1fr"><div><label>American</label><input id="am" placeholder="+150"></div><div><label>Decimal</label><input id="de" placeholder="2.50"></div><div><label>Fractional</label><input id="fr" placeholder="3/2"></div></div><div class="res" id="ip">Implied Probability: –</div>`;
+  const set=d=>{if(!(d>1)){$('#ip').textContent='Implied Probability: –';return}$('#de').value=d.toFixed(2);$('#am').value=toAm(d);let best=[1,1],err=9;for(let q=1;q<=20;q++){const p=Math.round((d-1)*q);if(p>0&&Math.abs(p/q-(d-1))<err-1e-9){err=Math.abs(p/q-(d-1));best=[p,q]}}$('#fr').value=best.join('/');$('#ip').textContent='Implied Probability: '+(100/d).toFixed(2)+'%'};
+  $('#am').oninput=e=>{const a=parseFloat(e.target.value);if(a)set(a>0?1+a/100:1+100/Math.abs(a))};$('#de').oninput=e=>set(+e.target.value);$('#fr').oninput=e=>{const[p,q]=e.target.value.split('/').map(Number);if(p&&q)set(1+p/q)}}
+ if(tab==='Parlay')mk(`<b>Parlay Calculator</b><div class="form2" style="margin-top:12px"><div class="sp"><label>Odds of each leg, comma separated</label><input id="l" value="-110, +150, -200"></div><div><label>Stake (${CUR})</label><input id="s" type="number" value="100"></div></div><div id="o2"></div>`,()=>{const l=$('#l').value.split(',').map(parseOdds).filter(x=>x>1),k=N('s');if(l.length<2){$('#o2').innerHTML='';return}const d=l.reduce((a,b)=>a*b,1);
+  $('#o2').innerHTML=`<div class="res">${l.length} legs · Combined odds ${toAm(d)} (${d.toFixed(2)})<br>Payout ${f(k*d)} · Profit ${f(k*(d-1))}<br>Win chance if all fair: ${(100/d).toFixed(1)}%</div>`});
+ if(tab==='Compound')mk(`<b>Compound Calculator</b><p class="sub">Reinvest everything after each win.</p><div class="form2"><div><label>Starting amount (${CUR})</label><input id="s" type="number" value="100"></div><div><label>Odds per bet</label><input id="o" value="-110"></div><div class="sp"><label>Number of winning bets</label><input id="n" type="number" value="10" min="1" max="50"></div></div><div id="o2"></div>`,()=>{const d=O('o'),n=Math.min(50,N('n')),s0=N('s');if(!(d>1)||!(n>0))return;let v=s0,rows='';for(let i=1;i<=n;i++){v*=d;rows+=`<tr><td>${i}</td><td>${f(v)}</td></tr>`}
+  $('#o2').innerHTML=`<div class="res">Final ${f(v)} · Profit ${f(v-s0)}</div><div class="tw"><table><tr><th>Bet</th><th>Balance</th></tr>${rows}</table></div>`});
+ if(tab==='Surebet')mk(`<b>Surebet (2-way arbitrage)</b><div class="form2" style="margin-top:12px"><div><label>Odds A</label><input id="a" value="+110"></div><div><label>Odds B</label><input id="b" value="+105"></div><div class="sp"><label>Total stake (${CUR})</label><input id="s" type="number" value="1000"></div></div><div id="o2"></div>`,()=>{const a=O('a'),b=O('b'),t=N('s');if(!(a>1&&b>1))return;const m=1/a+1/b;
+  $('#o2').innerHTML=`<div>Stake A: <b>${f(t/a/m)}</b> · Stake B: <b>${f(t/b/m)}</b></div><div class="res">${m<1?`Surebet! Guaranteed profit ${f(t/m-t)} (${((1/m-1)*100).toFixed(2)}%)`:`No arbitrage (book sums to ${(m*100).toFixed(1)}%)`}</div>`});
+ if(tab==='Staking')mk(`<b>Kelly Criterion</b><div class="form2" style="margin-top:12px"><div><label>Bankroll (${CUR})</label><input id="bk" type="number" value="${(S.capital+stats().profit).toFixed(0)}"></div><div><label>Odds</label><input id="d" value="+100"></div><div><label>Your win probability %</label><input id="p" type="number" value="55"></div><div><label>Kelly fraction</label><select id="k"><option value="1">Full</option><option value=".5" selected>Half</option><option value=".25">Quarter</option></select></div></div><div id="o2"></div>`,()=>{const d=O('d'),p=N('p')/100,k=+$('#k').value,bk=N('bk');if(!(d>1))return;const fr=((d-1)*p-(1-p))/(d-1)*k;
+  $('#o2').innerHTML=`<div class="res">${fr>0?`Stake ${(fr*100).toFixed(2)}% of bankroll = ${f(fr*bk)}`:"No edge — don't bet"}</div>`})}
 // ---- auth + boot
-function authUI(){$('#app').innerHTML=`<div class="card" style="max-width:360px;margin:8vh auto"><h1>BetWise Tracker</h1><div class="sub">Smart betting analytics</div><div class="form" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)"></div><div class="row"><button class="p" onclick="auth('in')">Sign in</button><button onclick="auth('up')">Create account</button></div><p id="am2" class="sub"></p></div>`}
-async function auth(m){const c={email:$('#em').value,password:$('#pw').value};
- const{data,error}=m==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp(c);
+function authUI(){$('#app').innerHTML=`<div class="card" style="max-width:360px;margin:8vh auto"><h1>BetWise Tracker</h1><div class="sub">Smart betting analytics</div><div class="form2" style="grid-template-columns:1fr"><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (6+ characters)"></div><div class="row" style="margin-top:12px"><button class="p" onclick="auth('in')">Sign in</button><button onclick="auth('up')">Create account</button></div><p id="am2" class="sub"></p></div>`}
+async function auth(m){const c={email:$('#em').value,password:$('#pw').value};const{data,error}=m==='in'?await sb.auth.signInWithPassword(c):await sb.auth.signUp(c);
  $('#am2').textContent=error?error.message:(m==='up'&&!data.session?'Check your email to confirm your account, then sign in.':'')}
-async function start(u){user=u||null;document.body.classList.toggle('out',!u);charts.forEach(c=>c.destroy());charts=[];
- if(!u)return authUI();
- $('#usr').innerHTML=esc(u.email)+'<br><a style="cursor:pointer;color:#60a5fa" onclick="sb.auth.signOut()">Logout</a>';
+async function start(u){user=u||null;document.body.classList.toggle('out',!u);charts.forEach(c=>c.destroy());charts=[];if(!u)return authUI();
  const[p,b,t]=await Promise.all([sb.from('profiles').select('capital').eq('id',u.id).maybeSingle(),sb.from('bankrolls').select('name').order('created_at'),sb.from('bets').select('*').order('date',{ascending:false}).limit(5000)]);
- S.capital=p.data?+p.data.capital:5000;S.bankrolls=b.data&&b.data.length?b.data.map(x=>x.name):['Main'];S.bets=t.data||[];
- if(!b.data||!b.data.length)cloud.bank('Main');
- nav();render()}
-if(sb){sb.auth.onAuthStateChange((e,se)=>{const u=se&&se.user;if(booted&&(u&&u.id)===(user&&user.id))return;booted=true;setTimeout(()=>start(u),0)})}
-else{nav();render()}
+ S.capital=p.data?+p.data.capital:5000;S.bankrolls=b.data&&b.data.length?b.data.map(x=>x.name):['Main'];S.bets=t.data||[];if(!b.data||!b.data.length)cloud.bank('Main');nav();render()}
+if(sb){sb.auth.onAuthStateChange((e,se)=>{const u=se&&se.user;if(booted&&(u&&u.id)===(user&&user.id))return;booted=true;setTimeout(()=>start(u),0)})}else{nav();render()}
 </script></body></html>
