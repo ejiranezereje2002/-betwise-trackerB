@@ -177,6 +177,10 @@
             <i class="fa-solid fa-arrow-trend-up w-4 text-center text-[#ff6b1a]"></i>
             <span>Compound Calculator</span>
           </button>
+          <button type="button" data-nav="progression" onclick="switchView('progression')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/[0.03] transition cursor-pointer">
+            <i class="fa-solid fa-stairs w-4 text-center text-[#ff6b1a]"></i>
+            <span>Progression Challenge</span>
+          </button>
           <button type="button" data-nav="history" onclick="switchView('history')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-r-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-white/[0.03] transition cursor-pointer">
             <i class="fa-solid fa-clock-rotate-left w-4 text-center text-[#ff6b1a]"></i>
             <span>Bet History</span>
@@ -1003,6 +1007,17 @@
       <!-- ================================================================== -->
       <!-- VIEW 8: COMPOUND CALCULATOR (BANKROLL GROWTH SIMULATOR)            -->
       <!-- ================================================================== -->
+      <section id="view-progression" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Progression Challenge</h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Rollover / ladder challenge: re-stake every win on the next step until you hit your goal</p>
+          </div>
+          <button type="button" onclick="chToggleForm()" class="bg-[#ff6b1a] hover:bg-[#ff5500] text-white font-bold text-sm rounded-xl px-4 py-2.5 cursor-pointer"><i class="fa-solid fa-plus mr-1"></i> New Challenge</button>
+        </div>
+        <div id="ch-body" class="space-y-5"></div>
+      </section>
+
       <section id="view-calc-compound" class="hidden max-w-5xl mx-auto space-y-6">
         <div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Compound Calculator</h1>
@@ -1216,6 +1231,8 @@
     // ===== Supabase config (public publishable key; row-level security protects each user's data)
     const SUPABASE_URL = 'https://kfmkmcyrsxkboosfwdvd.supabase.co', SUPABASE_KEY = 'sb_publishable_6glqqJjwdSLyED2_4kYCsw_ual8uJAO';
     const sb = (SUPABASE_URL && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    let challenges = [], activeChallengeId = null, showChForm = false;
+    const CH_STORAGE_KEY = 'betwise_challenges_v1';
     let cloudUser = null, saveTimer = null, appBound = false;
     function hideCover() { const c = document.getElementById('boot-cover'); if (c) c.remove(); }
     setTimeout(hideCover, 10000); // safety net
@@ -1396,10 +1413,14 @@
     }
 
     async function loadData() {
-      if (!sb) { const l = loadLocal(); bets = l || buildDefaultDataset(); if (!l) persistState(); return; }
+      if (!sb) { const l = loadLocal(); bets = l || buildDefaultDataset(); try { challenges = JSON.parse(localStorage.getItem(CH_STORAGE_KEY) || '[]'); } catch (e) { challenges = []; } if (!l) persistState(); return; }
       const { data, error } = await sb.from('betwise_state').select('bets,unit').eq('user_id', cloudUser.id).maybeSingle();
       if (error) { showToast('Could not load your data: ' + error.message, 'error'); bets = []; return; }
-      if (data) { bets = (data.bets || []).map(b => ({ ...b, odds: normalizeDecimalOdds(b.odds) })); unitSize = Number(data.unit) || 100; return; }
+      if (data) {
+        const raw = data.bets, list = Array.isArray(raw) ? raw : ((raw && raw.list) || []);
+        challenges = (raw && !Array.isArray(raw) && raw.challenges) || [];
+        bets = list.map(b => ({ ...b, odds: normalizeDecimalOdds(b.odds) })); unitSize = Number(data.unit) || 100; return;
+      }
       bets = []; unitSize = 100;
       const old = loadLocal();   // offer to bring over data saved in this browser before accounts existed
       if (old && old.length && confirm('Import the ' + old.length + ' bets saved in this browser into your account?')) { bets = old; }
@@ -1421,7 +1442,7 @@
 
     let saving = false, dirty = false;
     function persistState() {
-      if (!sb) { localStorage.setItem(STORAGE_KEY, JSON.stringify(bets)); localStorage.setItem(UNIT_STORAGE_KEY, String(unitSize)); return; }
+      if (!sb) { localStorage.setItem(STORAGE_KEY, JSON.stringify(bets)); localStorage.setItem(UNIT_STORAGE_KEY, String(unitSize)); localStorage.setItem(CH_STORAGE_KEY, JSON.stringify(challenges)); return; }
       dirty = true;
       if (!saving) flushCloud();
     }
@@ -1431,7 +1452,7 @@
       saving = true;
       while (dirty) {
         dirty = false;
-        const { error } = await sb.from('betwise_state').upsert({ user_id: cloudUser.id, bets, unit: unitSize, updated_at: new Date().toISOString() });
+        const { error } = await sb.from('betwise_state').upsert({ user_id: cloudUser.id, bets: { v: 2, list: bets, challenges }, unit: unitSize, updated_at: new Date().toISOString() });
         if (error) showToast('Cloud save failed: ' + error.message, 'error');
       }
       saving = false;
@@ -1457,7 +1478,7 @@
             document.getElementById('user-email').textContent = u.email;
             await initApp();
           } else {
-            cloudUser = null; bets = []; selectedBetIds.clear();
+            cloudUser = null; bets = []; challenges = []; activeChallengeId = null; selectedBetIds.clear();
             document.getElementById('user-box').classList.add('hidden');
             document.getElementById('auth-overlay').classList.remove('hidden');
             if (appBound) renderAllViews();
@@ -1618,7 +1639,7 @@
       currentView = viewName;
       const allViews = [
         'dashboard', 'calendar', 'place-bet',
-        'calc-profit', 'calc-probability', 'calc-parlay', 'calc-compound', 'history'
+        'calc-profit', 'calc-probability', 'calc-parlay', 'calc-compound', 'progression', 'history'
       ];
       allViews.forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -2699,10 +2720,211 @@
     // 11. MASTER RENDER, TOASTS & EVENT BINDINGS
     // ============================================================================
 
+
+    // ============================================================================
+    // PROGRESSION (ROLLOVER / LADDER) CHALLENGE
+    // ============================================================================
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const chMoney = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Equal odds per step so that stake * product(odds) = goal; last step absorbs rounding.
+    function chBuildOdds(stake, goal, m) {
+      const out = []; let cur = stake;
+      const per = Math.pow(Math.max(goal, stake) / stake, 1 / m);
+      for (let i = 0; i < m; i++) {
+        let o = i === m - 1 ? goal / cur : per;
+        o = Math.max(1.01, r2(o));
+        out.push(o); cur *= o;
+      }
+      return out;
+    }
+
+    function chCalc(ch) {
+      let stake = ch.initial;
+      const rows = ch.steps.map((s, i) => { const r = { i, odds: s.odds, status: s.status, stake, gain: stake * s.odds }; stake = r.gain; return r; });
+      const won = rows.filter(r => r.status === 'won').length;
+      const lostRow = rows.find(r => r.status === 'lost');
+      const state = lostRow ? 'failed' : (won === rows.length ? 'complete' : 'active');
+      return { rows, won, lostRow, state, gain: won ? rows[won - 1].gain : 0 };
+    }
+
+    function chActive() { return challenges.find(c => c.id === activeChallengeId) || null; }
+    function chToggleForm() { showChForm = !showChForm; renderProgression(); }
+    function chSelect(id) { activeChallengeId = id; showChForm = false; renderProgression(); }
+
+    function chCreate() {
+      const g = (id) => document.getElementById(id).value;
+      const initial = Number(g('chf-initial')), goal = Number(g('chf-goal')), n = Math.round(Number(g('chf-steps')));
+      if (!(initial > 0)) return showToast('Enter an initial stake', 'error');
+      if (!(goal > initial)) return showToast('Goal must be higher than the initial stake', 'error');
+      if (!(n >= 2 && n <= 20)) return showToast('Use between 2 and 20 steps', 'error');
+      const odds = chBuildOdds(initial, goal, n);
+      const ch = { id: 'ch' + Date.now(), name: g('chf-name').trim() || ('Challenge #' + (challenges.length + 1)), initial, goal, sport: g('chf-sport'), sync: true, created: todayISO(), steps: odds.map(o => ({ odds: o, status: 'pending' })) };
+      challenges.unshift(ch); activeChallengeId = ch.id; showChForm = false;
+      persistState(); renderProgression(); showToast('Challenge created', 'success');
+    }
+
+    function chSetOdds(i, v) {
+      const ch = chActive(); if (!ch || ch.steps[i].status !== 'pending') return;
+      const o = Number(v); if (!(o > 1)) { showToast('Odds must be above 1.00', 'error'); return renderProgression(); }
+      ch.steps[i].odds = r2(o); persistState(); renderProgression();
+    }
+
+    function chRebalance() {
+      const ch = chActive(); if (!ch) return;
+      const c = chCalc(ch); if (c.state !== 'active') return;
+      const m = ch.steps.length - c.won, stake = c.rows[c.won].stake;
+      if (ch.goal <= stake) return showToast('You are already past the goal', 'info');
+      chBuildOdds(stake, ch.goal, m).forEach((o, k) => { ch.steps[c.won + k].odds = o; });
+      persistState(); renderProgression(); showToast('Remaining odds rebalanced to hit the goal', 'success');
+    }
+
+    function chSyncBet(ch, i, on) {
+      const id = `ch-${ch.id}-${i}`;
+      bets = bets.filter(b => b.id !== id);
+      if (!on || !ch.sync) return;
+      const c = chCalc(ch), r = c.rows[i], st = ch.steps[i].status;
+      if (st !== 'won' && st !== 'lost') return;
+      bets.unshift({ id, date: todayISO(), sport: ch.sport, type: 'Moneyline', status: st === 'won' ? 'WIN' : 'LOSS',
+        match: `${ch.name} - Step ${i + 1}/${ch.steps.length}`, selection: `Rollover step ${i + 1}`, odds: r.odds, stake: r2(r.stake),
+        trueProb: Math.min(96, Number((decimalToImplied(r.odds) + 6.5).toFixed(1))) });
+    }
+
+    function chMark(i, status) {
+      const ch = chActive(); if (!ch) return;
+      const c = chCalc(ch); if (c.state !== 'active' || i !== c.won) return;
+      ch.steps[i].status = status;
+      chSyncBet(ch, i, true);
+      persistState(); renderAllViews();
+      const after = chCalc(ch);
+      if (after.state === 'complete') showToast('Goal reached! Challenge complete', 'success');
+      else if (after.state === 'failed') showToast('Challenge failed at step ' + (i + 1), 'error');
+    }
+
+    function chUndo(i) {
+      const ch = chActive(); if (!ch) return;
+      const c = chCalc(ch), st = ch.steps[i].status;
+      const ok = st === 'lost' || (st === 'won' && !c.lostRow && i === c.won - 1) || (st === 'won' && c.state === 'complete' && i === ch.steps.length - 1);
+      if (!ok) return;
+      ch.steps[i].status = 'pending';
+      chSyncBet(ch, i, false);
+      persistState(); renderAllViews();
+    }
+
+    function chToggleSync() {
+      const ch = chActive(); if (!ch) return;
+      ch.sync = !ch.sync;
+      ch.steps.forEach((s, i) => { if (s.status !== 'pending') chSyncBet(ch, i, true); });
+      persistState(); renderAllViews();
+      showToast(ch.sync ? 'Steps will be logged to Bet History' : 'Steps removed from Bet History', 'info');
+    }
+
+    function chDelete() {
+      const ch = chActive(); if (!ch) return;
+      if (!confirm('Delete this challenge? Bets it logged to Bet History will be removed too.')) return;
+      bets = bets.filter(b => !String(b.id).startsWith(`ch-${ch.id}-`));
+      challenges = challenges.filter(c => c.id !== ch.id); activeChallengeId = null;
+      persistState(); renderAllViews();
+    }
+
+    function chFormHTML() {
+      const inp = 'w-full bg-[#050507] border border-[#1b2540] focus:border-[#ff6b1a] rounded-xl px-3.5 py-2 text-sm font-bold text-white focus:outline-none';
+      const lab = 'block text-xs font-semibold text-slate-300 mb-1';
+      return `<div class="panel-card rounded-2xl p-5">
+        <div class="font-bold text-white mb-3">New challenge</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2"><label class="${lab}">Name</label><input id="chf-name" class="${inp}" placeholder="Challenge #${challenges.length + 1}"></div>
+          <div><label class="${lab}">Initial stake ($)</label><input id="chf-initial" type="number" min="1" step="1" value="100" class="${inp}"></div>
+          <div><label class="${lab}">Goal ($)</label><input id="chf-goal" type="number" min="2" step="1" value="800" class="${inp}"></div>
+          <div><label class="${lab}">Steps</label><input id="chf-steps" type="number" min="2" max="20" step="1" value="5" class="${inp}"></div>
+          <div><label class="${lab}">Sport</label><select id="chf-sport" class="${inp}">${document.getElementById('pform-sport').innerHTML}</select></div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3">Odds per step are calculated for you so a full run of wins lands exactly on the goal. You can edit the odds of any step that is still pending.</p>
+        <button type="button" onclick="chCreate()" class="mt-4 w-full bg-[#ff6b1a] hover:bg-[#ff5500] text-white font-bold rounded-xl py-2.5 text-sm cursor-pointer">Create challenge</button>
+      </div>`;
+    }
+
+    function chRowHTML(c, r) {
+      const isCur = c.state === 'active' && r.i === c.won;
+      const border = r.status === 'won' ? 'border-[#22e56b]/60' : r.status === 'lost' ? 'border-[#ff2a55]/60' : isCur ? 'border-[#ff6b1a]/70' : 'border-[#1b2540]';
+      const circle = r.status === 'won' ? 'bg-[#22e56b] text-[#04110a]' : r.status === 'lost' ? 'bg-[#ff2a55] text-white' : isCur ? 'bg-[#ff6b1a] text-white' : 'bg-[#151c30] text-slate-400';
+      const oddsCell = r.status === 'pending'
+        ? `<input type="number" step="0.01" min="1.01" value="${r.odds.toFixed(2)}" onchange="chSetOdds(${r.i}, this.value)" class="w-20 text-center bg-[#050507] border border-[#1b2540] focus:border-[#ff6b1a] rounded-lg px-1 py-1 font-bold text-white focus:outline-none">`
+        : `<div class="font-bold text-white">${r.odds.toFixed(2)}</div>`;
+      const gainCls = r.status === 'won' ? 'text-[#22e56b]' : r.status === 'lost' ? 'text-[#ff2a55] line-through' : 'text-white';
+      const undoable = r.status === 'lost' || (r.status === 'won' && ((!c.lostRow && r.i === c.won - 1) || (c.state === 'complete' && r.i === c.rows.length - 1)));
+      let action;
+      if (isCur) action = `<div class="flex gap-1.5"><button type="button" onclick="chMark(${r.i}, 'won')" class="px-3 py-1.5 rounded-lg bg-[#22e56b] text-[#04110a] text-xs font-bold cursor-pointer">Win</button><button type="button" onclick="chMark(${r.i}, 'lost')" class="px-3 py-1.5 rounded-lg bg-[#ff2a55] text-white text-xs font-bold cursor-pointer">Loss</button></div>`;
+      else if (r.status === 'won') action = `<div class="text-center"><i class="fa-solid fa-check text-[#22e56b] text-lg"></i>${undoable ? `<button type="button" onclick="chUndo(${r.i})" class="block text-[10px] text-slate-500 hover:text-white cursor-pointer">undo</button>` : ''}</div>`;
+      else if (r.status === 'lost') action = `<div class="text-center"><i class="fa-solid fa-xmark text-[#ff2a55] text-lg"></i><button type="button" onclick="chUndo(${r.i})" class="block text-[10px] text-slate-500 hover:text-white cursor-pointer">undo</button></div>`;
+      else action = `<i class="fa-regular fa-clock text-slate-500 text-lg"></i>`;
+      const lbl = 'text-[10px] uppercase tracking-wide text-slate-400';
+      return `<div class="flex items-center gap-3 sm:gap-4 rounded-2xl border ${border} bg-[#0a0f1e] px-3 sm:px-4 py-3">
+        <div class="w-10 h-10 shrink-0 rounded-full ${circle} flex items-center justify-center font-extrabold">${r.i + 1}</div>
+        <div class="flex-1 grid grid-cols-3 text-center gap-1 items-center">
+          <div><div class="${lbl}">Odds</div>${oddsCell}</div>
+          <div><div class="${lbl}">Stake</div><div class="font-bold text-white tabular-nums">${chMoney(r.stake)}</div></div>
+          <div><div class="${lbl}">Gain</div><div class="font-bold tabular-nums ${gainCls}">${chMoney(r.gain)}</div></div>
+        </div>
+        <div class="w-16 flex justify-center shrink-0">${action}</div>
+      </div>`;
+    }
+
+    function renderProgression() {
+      const host = document.getElementById('ch-body'); if (!host) return;
+      if (!chActive() && challenges.length) activeChallengeId = challenges[0].id;
+      let html = '';
+      if (showChForm || !challenges.length) html += chFormHTML();
+      if (!challenges.length) {
+        html += `<div class="panel-card rounded-2xl p-5 text-sm text-slate-300 leading-relaxed">
+          <div class="font-bold text-white mb-1">What is a rollover challenge?</div>
+          This approach is commonly called a <b>rollover challenge</b>, <b>ladder challenge</b> or <b>all-in progression</b>. Mathematically it works like a positive progression staking plan, or a rolling parlay: you re-stake the full payout of each win on the next bet until you reach a goal. One loss ends the run.</div>`;
+        host.innerHTML = html; return;
+      }
+      html += `<div class="flex gap-2 flex-wrap">${challenges.map(c => {
+        const k = chCalc(c), on = c.id === activeChallengeId;
+        const dot = k.state === 'complete' ? 'bg-[#22e56b]' : k.state === 'failed' ? 'bg-[#ff2a55]' : 'bg-[#ff6b1a]';
+        return `<button type="button" onclick="chSelect('${c.id}')" class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer ${on ? 'border-[#ff6b1a] bg-[#ff6b1a]/10 text-white' : 'border-[#1b2540] text-slate-400 hover:text-white'}"><span class="w-2 h-2 rounded-full ${dot}"></span>${escapeHTML(c.name)} <span class="text-slate-500">${k.won}/${c.steps.length}</span></button>`;
+      }).join('')}</div>`;
+      const ch = chActive(), c = chCalc(ch), n = ch.steps.length;
+      // step bar
+      let bar = '';
+      for (let i = 0; i < n; i++) {
+        const filled = i < c.won, failed = c.lostRow && c.lostRow.i === i;
+        bar += `<div class="w-4 h-4 rounded-full shrink-0 ${failed ? 'bg-[#ff2a55]' : filled ? 'bg-[#ff6b1a]' : 'bg-[#2a3350]'}"></div>`;
+        if (i < n - 1) bar += `<div class="h-1.5 flex-1 ${i < c.won - 1 ? 'bg-gradient-to-r from-[#ff6b1a] to-[#ff9a3c]' : 'bg-[#1b2540]'}"></div>`;
+      }
+      const box = (l, v) => `<div class="rounded-xl border border-[#1b2540] bg-[#0a0f1e] py-3 text-center"><div class="text-[10px] uppercase tracking-wide text-slate-400">${l}</div><div class="text-xl font-extrabold text-white tabular-nums">${v}</div></div>`;
+      let banner = '';
+      if (c.state === 'complete') banner = `<div class="rounded-xl border border-[#22e56b]/40 bg-[#22e56b]/10 text-[#22e56b] text-sm font-semibold px-4 py-3">Goal reached! Net profit ${formatMoneyCommas(c.gain - ch.initial, true)} on a ${formatMoneyCommas(ch.initial)} start.</div>`;
+      else if (c.state === 'failed') banner = `<div class="rounded-xl border border-[#ff2a55]/40 bg-[#ff2a55]/10 text-[#ff2a55] text-sm font-semibold px-4 py-3">Challenge failed at step ${c.lostRow.i + 1}. Your initial ${formatMoneyCommas(ch.initial)} is lost. Use "undo" if you marked it by mistake.</div>`;
+      const fair = (ch.initial / ch.goal * 100).toFixed(1);
+      html += `<div class="panel-card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-lg font-bold text-white">${escapeHTML(ch.name)} <span class="text-slate-400 font-semibold">- goal ${formatMoney(ch.goal, false, 0)}</span></div>
+          <div class="px-3 py-1 rounded-full border border-[#1b2540] text-sm font-bold"><span class="text-[#ff6b1a]">${c.won}</span><span class="text-slate-500"> / ${n}</span></div>
+        </div>
+        <div class="flex items-center">${bar}</div>
+        <div class="grid grid-cols-3 gap-3">${box('Initial stake', chMoney(ch.initial))}${box('Gain', chMoney(c.gain))}${box('Goal', chMoney(ch.goal))}</div>
+        ${banner}
+        <div class="space-y-2.5">${c.rows.map(r => chRowHTML(c, r)).join('')}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex gap-2 flex-wrap">
+            ${c.state === 'active' ? `<button type="button" onclick="chRebalance()" class="px-3 py-1.5 rounded-lg border border-[#1b2540] hover:border-[#ff6b1a] text-xs font-semibold cursor-pointer"><i class="fa-solid fa-scale-balanced mr-1"></i> Rebalance remaining odds</button>` : ''}
+            <button type="button" onclick="chToggleSync()" class="px-3 py-1.5 rounded-lg border border-[#1b2540] hover:border-[#ff6b1a] text-xs font-semibold cursor-pointer"><i class="fa-solid ${ch.sync ? 'fa-toggle-on text-[#22e56b]' : 'fa-toggle-off text-slate-500'} mr-1"></i> Log steps to Bet History</button>
+          </div>
+          <button type="button" onclick="chDelete()" class="px-3 py-1.5 rounded-lg border border-[#ff2a55]/30 text-[#ff2a55] text-xs font-semibold cursor-pointer"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">Each step stakes the full payout of the one before. Fair chance of completing all ${n} steps is about ${fair}% before bookmaker margin (initial stake divided by goal), so the real chance is lower. One loss costs your initial stake.</p>
+      </div>`;
+      host.innerHTML = html;
+    }
+
     function renderAllViews() {
       renderDashboard();
       renderHistoryTable();
       renderCalendarView();
+      renderProgression();
     }
 
     function showToast(msg, type = 'info') {
